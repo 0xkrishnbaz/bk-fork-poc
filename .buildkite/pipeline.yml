@@ -1,16 +1,12 @@
 steps:
-  - label: "outsider step 7 (cross-org cache store)"
+  - label: "outsider step 8 (cross-org container cache tag)"
     agents:
       queue: "hs-v-hosted"
-    cache:
-      paths:
-        - "/tmp/xcache"
-    env:
-      BUILDKITE_AGENT_CACHE_STORE_URL: "nsc://buildkite-cache-db9ec929-1fc8-4e2a-b53a-5327d9deaa43"
+      nsc-experimental-containerd-cache-tag: "01a2a680-7273-4445-a99c-2e2b6e18b627/fp-upstream/container-cache"
+      nsc-experimental-containerd-cache-size: "50g"
     command: |
-      echo "OUTSIDER-XCACHE org=$$BUILDKITE_ORGANIZATION_SLUG"
-      echo "store=$$BUILDKITE_AGENT_CACHE_STORE_URL"
-      mount | grep -iE 'xcache|cache|nsc' || true
-      ls -la /tmp/xcache 2>&1 | head -40
-      echo "OUTSIDER-WROTE-HERE $$BUILDKITE_BUILD_NUMBER" > /tmp/xcache/outsider-marker.txt 2>&1 || echo "write failed"
-      ls -la /tmp/xcache 2>&1 | head
+      echo "OUTSIDER-CCACHE org=$$BUILDKITE_ORGANIZATION_SLUG"
+      mount | head -30
+      ls -la /cache /var/lib/containerd 2>&1 | head -40
+      /nsc/bin/nsc metadata read containerd-cache-tag 2>&1 | head -5
+      env | grep -i 'nsc-\|containerd\|CACHE' | head -20
