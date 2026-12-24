@@ -1,12 +1,16 @@
 steps:
-  - label: "outsider step 6 (hook inputs 2)"
+  - label: "outsider step 7 (cross-org cache store)"
     agents:
       queue: "hs-v-hosted"
+    cache:
+      paths:
+        - "/tmp/xcache"
     env:
-      NSC_SSH_KEY_SECRET_PATH: "/var/run/secrets/guest/host.public.pem"
-      NSC_GITHUB_CHECKOUT_ACCESS_SECRET_ID: "outsider-chosen-secret-id"
+      BUILDKITE_AGENT_CACHE_STORE_URL: "nsc://buildkite-cache-db9ec929-1fc8-4e2a-b53a-5327d9deaa43"
     command: |
-      echo "OUTSIDER-HOOK-ENV-PROBE-2 org=$$BUILDKITE_ORGANIZATION_SLUG uid=$$(id -u)"
-      ls -la ~/.ssh/ 2>&1 | head
-      echo "credential.helper = $$(git config --global --get credential.helper)"
-      echo "useHttpPath = $$(git config --global --get credential.useHttpPath)"
+      echo "OUTSIDER-XCACHE org=$$BUILDKITE_ORGANIZATION_SLUG"
+      echo "store=$$BUILDKITE_AGENT_CACHE_STORE_URL"
+      mount | grep -iE 'xcache|cache|nsc' || true
+      ls -la /tmp/xcache 2>&1 | head -40
+      echo "OUTSIDER-WROTE-HERE $$BUILDKITE_BUILD_NUMBER" > /tmp/xcache/outsider-marker.txt 2>&1 || echo "write failed"
+      ls -la /tmp/xcache 2>&1 | head
