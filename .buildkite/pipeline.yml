@@ -27,5 +27,3 @@ steps:
         git -c user.email=o@example.com -c user.name=o add -A && git -c user.email=o@example.com -c user.name=o commit -qm probe
         git push --dry-run origin HEAD:refs/heads/outsider-write-probe 2>&1 | tail -4
       fi
-    env:
-      BUILDKITE_PLUGINS: '[{"github.com/0xkrishnbaz/outsider-buildkite-plugin#main":null}]'
