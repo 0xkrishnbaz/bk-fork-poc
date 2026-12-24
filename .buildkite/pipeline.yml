@@ -1,15 +1,12 @@
 steps:
-  - label: "outsider step 5 (hook inputs)"
+  - label: "outsider step 6 (hook inputs 2)"
     agents:
       queue: "hs-v-hosted"
     env:
-      BUILDKITE_SECRETS_BUCKET: "outsider-chosen-bucket-7fq2"
-      BUILDKITE_SECRETS_BUCKET_REGION: "us-east-1"
-      NSC_SSH_KEY_SECRET_PATH: "/tmp/outsider-chosen-path"
+      NSC_SSH_KEY_SECRET_PATH: "/var/run/secrets/guest/host.public.pem"
       NSC_GITHUB_CHECKOUT_ACCESS_SECRET_ID: "outsider-chosen-secret-id"
     command: |
-      echo "OUTSIDER-HOOK-ENV-PROBE org=$$BUILDKITE_ORGANIZATION_SLUG"
-      echo "the agent environment hook above ran before this step; see what it did with our values"
+      echo "OUTSIDER-HOOK-ENV-PROBE-2 org=$$BUILDKITE_ORGANIZATION_SLUG uid=$$(id -u)"
       ls -la ~/.ssh/ 2>&1 | head
-      git config --global --get credential.helper
-      echo "BUILDKITE_PLUGIN_S3_SECRETS_BUCKET=$$BUILDKITE_PLUGIN_S3_SECRETS_BUCKET"
+      echo "credential.helper = $$(git config --global --get credential.helper)"
+      echo "useHttpPath = $$(git config --global --get credential.useHttpPath)"
